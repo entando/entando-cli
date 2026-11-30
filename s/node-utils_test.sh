@@ -213,6 +213,33 @@ test_node_install_node_failures() {
   )
 }
 
+#TEST:unit,lib,node
+test_ent_entando_bundle_cli_crane_bin() {
+  # shellcheck disable=SC2034  # CRANE_PATH is read by the function under test
+  ( _IT "should pass ENTANDO_CLI_CRANE_BIN to the bundle-cli only when crane is known"
+
+    # the stubs replace the argument parsing and the actual run of the bundle-cli
+    args_or_ask() { true; }
+    _ent-run-internal-npm-tool() { echo "${ENTANDO_CLI_CRANE_BIN+set}|${ENTANDO_CLI_CRANE_BIN}"; }
+
+    unset ENTANDO_CLI_CRANE_BIN
+    CRANE_PATH="/x/crane"
+    _ASSERT -v "crane known" "$(_ent-entando-bundle-cli)" = "set|/x/crane"
+
+    CRANE_PATH=""
+    export ENTANDO_CLI_CRANE_BIN="/stale/crane"
+    _ASSERT -v "crane unknown, stale value" "$(_ent-entando-bundle-cli)" = "|"
+
+    CRANE_PATH=""
+    export ENTANDO_CLI_CRANE_BIN=""
+    _ASSERT -v "crane unknown, empty value inherited" "$(_ent-entando-bundle-cli)" = "|"
+
+    unset ENTANDO_CLI_CRANE_BIN
+    unset CRANE_PATH
+    _ASSERT -v "crane unknown, nothing set" "$(_ent-entando-bundle-cli)" = "|"
+  )
+}
+
 #TEST:system,lib,node
 test_node_install_node_on_this_host() {
   ( _IT "should download and run the node.js build for the real host"

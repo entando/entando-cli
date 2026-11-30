@@ -373,7 +373,12 @@ _ent-entando-bundle-cli() {
     export ENTANDO_CLI_ECR_URL="$INGRESS_URL"
     export ENTANDO_CLI_BASE_URL="$(_url_remove_last_subpath "$INGRESS_URL")"
   fi
-  export ENTANDO_CLI_CRANE_BIN="$CRANE_PATH"
+  # An empty value must not reach the bundle-cli: it would run the crane sub-command (ls, digest..) as a system command
+  if [ -n "$CRANE_PATH" ]; then
+    export ENTANDO_CLI_CRANE_BIN="$CRANE_PATH"
+  else
+    unset ENTANDO_CLI_CRANE_BIN
+  fi
   export ENTANDO_CLI_DOCKER_CONFIG_PATH
   export ENTANDO_BUNDLE_CLI_BIN_NAME
   export ENTANDO_CLI_HIDE_PRIVATE_NODEJS=${ENTANDO_CLI_HIDE_PRIVATE_NODEJS:-"true"}
